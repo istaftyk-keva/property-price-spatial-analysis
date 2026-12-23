@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Property Price Spatial Analysis</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid px-lg-5">
+    <span class="navbar-brand fw-semibold">⌂ Property Spatial Analytics</span>
+    <span class="text-light small">Dashboard Analisis Harga Properti</span>
+  </div>
+</nav>
+<main class="container-fluid px-lg-5 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Property Price Dashboard</h1>
+      <p class="text-secondary mb-0">Analisis distribusi harga, luas, kategori, dan lokasi properti.</p>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form class="filter-panel row g-3 align-items-end mb-4" method="get">
+    <div class="col-12 col-md-3">
+      <label class="form-label">Kategori properti</label>
+      <select name="kategori" class="form-select">
+        <option value="Semua">Semua kategori</option>
+        {% for item in categories %}
+          <option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label">Zona</label>
+      <select name="zona" class="form-select">
+        <option value="Semua">Semua zona</option>
+        {% for item in zones %}
+          <option value="{{ item }}" {% if selected_zone == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label">Harga minimum (Rp)</label>
+      <input class="form-control" type="number" min="0" name="min_harga" value="{{ min_price }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label">Harga maksimum (Rp)</label>
+      <input class="form-control" type="number" min="0" name="max_harga" value="{{ max_price }}">
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+      <button class="btn btn-dark">Terapkan Filter</button>
+    </div>
+  </form>
+
+  <section class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><div class="kpi-card">
+      <div class="kpi-label">Median Harga Properti</div><div class="kpi-value">{{ kpi.median_price }}</div>
+    </div></div>
+    <div class="col-12 col-md-4"><div class="kpi-card">
+      <div class="kpi-label">Median Harga per m²</div><div class="kpi-value">{{ kpi.median_m2 }}</div>
+      <div class="small text-secondary">Harga dibagi luas tanah/unit</div>
+    </div></div>
+    <div class="col-12 col-md-4"><div class="kpi-card">
+      <div class="kpi-label">Jumlah Properti</div><div class="kpi-value">{{ "{:,}".format(kpi.count).replace(",", ".") }}</div>
+    </div></div>
+  </section>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="h5 mb-0">Visualisasi Analisis</h2>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('export_csv', kategori=selected_category, zona=selected_zone) }}">Ekspor CSV</a>
+      <a class="btn btn-outline-success btn-sm" href="{{ url_for('export_geojson', kategori=selected_category, zona=selected_zone) }}">Ekspor GeoJSON</a>
+    </div>
+  </div>
+
+  <section class="row g-3">
+    <div class="col-12"><div class="chart-card">{{ charts.map|safe }}</div></div>
+    <div class="col-12"><div class="chart-card">{{ charts.choropleth|safe }}</div></div>
+    <div class="col-12 col-xl-6"><div class="chart-card">{{ charts.scatter|safe }}</div></div>
+    <div class="col-12 col-xl-6"><div class="chart-card">{{ charts.box|safe }}</div></div>
+    <div class="col-12"><div class="chart-card">{{ charts.histogram|safe }}</div></div>
+  </section>
+
+  <section class="note-card mt-4">
+    <h2 class="h6">Catatan metodologi</h2>
+    <ul class="mb-0">
+      <li>Dataset berisi data sintetis/dummy, bukan harga transaksi properti aktual.</li>
+      <li>Harga per m² dihitung konsisten menggunakan <b>harga ÷ luas_tanah</b>. Pada apartemen, luas_tanah merepresentasikan luas unit.</li>
+      <li>Koordinat dan enam poligon zona merupakan area ilustratif sekitar Jakarta, bukan batas administrasi resmi.</li>
+      <li>Spatial join menggunakan GeoPandas dengan CRS EPSG:4326 dan predicate <code>within</code>.</li>
+    </ul>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
