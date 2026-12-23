@@ -1,0 +1,14 @@
+body { background: #f4f6fa; color: #202938; }
+.navbar { box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+.filter-panel, .kpi-card, .chart-card, .note-card {
+  background: #fff; border: 1px solid #e7eaf0; border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(27,39,61,.045);
+}
+.filter-panel { padding: 18px; }
+.kpi-card { padding: 22px; height: 100%; }
+.kpi-label { color: #687386; font-size: .9rem; margin-bottom: 8px; }
+.kpi-value { font-size: clamp(1.35rem, 2.4vw, 2rem); font-weight: 700; overflow-wrap: anywhere; }
+.chart-card { padding: 10px; min-height: 250px; overflow: hidden; }
+.note-card { padding: 20px 24px; color: #566174; }
+.note-card h2 { color: #202938; }
+@media (max-width: 600px) { main { padding-left: 12px !important; padding-right: 12px !important; } }
